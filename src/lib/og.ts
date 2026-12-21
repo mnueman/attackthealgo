@@ -160,7 +160,7 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
                 {
                   type: 'span',
                   props: {
-                    children: 'Senior Security Engineer',
+                    children: 'Staff Security Engineer',
                   },
                 },
               ],
