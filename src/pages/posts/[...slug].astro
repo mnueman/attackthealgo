@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import PostList from '../../components/PostList.astro';
+import { TAGS } from '../../data/tags';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -15,56 +17,39 @@ const all = await getCollection('posts', ({ data }) => !data.draft);
 const related = all
   .filter(p => p.id !== post.id && p.data.tags.some(t => post.data.tags.includes(t)))
   .slice(0, 3);
+const day = post.data.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const toc = headings.filter(h => h.depth === 2);
+const label = (id) => TAGS.find(t => t.id === id)?.label ?? id;
 ---
 <Base title={post.data.title} description={post.data.excerpt} ogImage={`/og/posts/${slug}.png`}>
   <Header />
-  <div class="va-article-wrap">
-    <a class="va-back" href="/">← back to index</a>
+  <main id="main" class="va-article-wrap">
     <div class="va-article-layout">
       <article class="va-article">
-        <div class="va-article-meta">
-          {post.data.series && <><span>{post.data.series}</span><span>·</span></>}
-          <span>{post.data.date.toISOString().slice(0, 10)}</span>
-          <span>·</span>
-          <span>{post.data.readTime} min read</span>
-        </div>
         <h1 class="va-article-title">{post.data.title}</h1>
-        <div class="va-article-tags">
-          {post.data.tags.map(t => <a class="va-tag" href={`/tags/${t}`}>#{t}</a>)}
+        <div class="va-article-meta">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{day}</time>
+          <span>{post.data.readTime} min read</span>
+          {post.data.tags.map(t => <a href={`/tags/${t}`}>{label(t)}</a>)}
         </div>
-        <div class="va-article-body">
-          <Content />
-        </div>
-        <div class="va-article-foot">
-          <div class="va-rule"></div>
-          <p class="va-article-foot-txt">Notes welcome — <a href="https://www.linkedin.com/in/moses-nueman-iii/" target="_blank" rel="noopener noreferrer">find me on LinkedIn</a>.</p>
-        </div>
-        {related.length > 0 && (
-          <div class="va-related">
-            <div class="va-section-num">/related</div>
-            <h3 class="va-related-h">Continue reading</h3>
-            <div class="va-related-list">
-              {related.map(p => (
-                <a class="va-related-row" href={`/posts/${p.id.replace(/\.md$/, '')}`}>
-                  <div class="va-related-meta">{p.data.date.toISOString().slice(0, 10)} · {p.data.readTime} min</div>
-                  <div class="va-related-title">{p.data.title}</div>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
+        <div class="va-article-body"><Content /></div>
+        <p class="va-article-foot">Notes welcome. <a href="https://www.linkedin.com/in/moses-nueman-iii/" target="_blank" rel="noopener noreferrer">Find me on LinkedIn</a>.</p>
       </article>
-      {headings.filter(h => h.depth === 2).length > 0 && (
+      {toc.length > 0 && (
         <aside class="va-toc">
-          <div class="va-toc-h">// contents</div>
-          <ol class="va-toc-list">
-            {headings.filter(h => h.depth === 2).map((h, i) => (
-              <li><a href={`#${h.slug}`}><span class="va-toc-num">{String(i + 1).padStart(2, '0')}</span><span>{h.text}</span></a></li>
-            ))}
-          </ol>
+          <nav aria-label="On this page">
+            <p>On this page</p>
+            {toc.map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
+          </nav>
         </aside>
       )}
     </div>
-  </div>
+    {related.length > 0 && (
+      <section class="va-related">
+        <h2 class="va-h2">Keep reading</h2>
+        <PostList posts={related} />
+      </section>
+    )}
+  </main>
   <Footer />
 </Base>

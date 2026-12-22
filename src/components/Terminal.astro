@@ -1,0 +1,111 @@
+---
+import { BIO } from '../data/bio';
+import { CERTS, EXPERIENCE } from '../data/experience';
+const { posts } = Astro.props;
+const PROMPT = 'moses@ata notes % ';
+const slug = (p) => p.id.replace(/\.md$/, '');
+const data = {
+  prompt: PROMPT,
+  files: {
+    'about.txt': [BIO.name, `${BIO.role}, ${BIO.company}`, BIO.location],
+    'certs.txt': CERTS.map(c => `${c.code.padEnd(8)}${c.year}  ${c.name}`),
+    'contact.txt': [BIO.links.linkedin],
+    'experience.txt': EXPERIENCE.map(e => `${e.years.padEnd(16)}${e.company}, ${e.role}`),
+    'focus.txt': BIO.focus,
+  },
+  posts: posts.map(p => ({ slug: slug(p), title: p.data.title, excerpt: p.data.excerpt }))
+    .sort((a, b) => a.slug.localeCompare(b.slug)),
+};
+const now = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+}).formatToParts(new Date()).map(x => [x.type, x.value]));
+const login = `Last login: ${now.weekday} ${now.month} ${now.day.padStart(2)} ${now.hour}:${now.minute}:${now.second} on ttys001`;
+const seed = [
+  ['', login],
+  [PROMPT, 'whoami'], ['', 'moses'],
+  [PROMPT, 'cat about.txt'], ...data.files['about.txt'].map(t => ['', t]),
+  [PROMPT, 'cat focus.txt'], ...data.files['focus.txt'].map(t => ['', t]),
+  [PROMPT, 'ls posts'], ...data.posts.map(p => ['', `${p.slug}.md`]),
+];
+---
+<div class="va-term">
+  <div class="va-term-bar">
+    <div class="va-term-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="va-term-title">notes: zsh (72×17)</div>
+  </div>
+  <label class="va-term-body" id="term">
+    <div id="term-out" aria-live="polite">
+      {seed.map(([p, t]) => <div class="va-term-line"><b>{p}</b>{t}</div>)}
+    </div>
+    <div class="va-term-line va-term-input"><b>{PROMPT}</b><span id="term-typed"></span><span class="va-cursor"></span><input id="term-in" type="text" aria-label="Terminal. Type help for commands." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /></div>
+  </label>
+</div>
+<script type="application/json" id="term-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const box = $('term'), out = $('term-out'), typed = $('term-typed'), input = $('term-in') as HTMLInputElement;
+  const D = JSON.parse($('term-data')!.textContent!);
+  const names = Object.keys(D.files);
+  const hist: string[] = [];
+  let at = 0;
+
+  const print = (text: string, prompt = '', href = '') => {
+    const line = document.createElement('div');
+    line.className = 'va-term-line';
+    const b = document.createElement('b');
+    b.textContent = prompt;
+    line.append(b);
+    if (href) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      line.append(a);
+    } else line.append(text);
+    out!.append(line);
+  };
+
+  function run(raw: string) {
+    const [cmd, arg] = raw.trim().split(/\s+/);
+    if (!cmd) return;
+    if (cmd === 'clear') return out!.replaceChildren();
+    if (cmd === 'whoami') return print('moses');
+    if (cmd === 'pwd') return print('/Users/moses/notes');
+    if (cmd === 'help') return print('ls [posts]   cat <file>   whoami   pwd   clear');
+    if (cmd === 'ls') {
+      if (!arg || arg === '.') return print([...names, 'posts'].join('   '));
+      if (/^posts\/?$/.test(arg)) return D.posts.forEach((p: any) => print(p.slug + '.md'));
+      return print(Object.hasOwn(D.files, arg) ? arg : `ls: ${arg}: No such file or directory`);
+    }
+    if (cmd === 'cat') {
+      if (!arg) return print('usage: cat <file>');
+      if (/^posts\/?$/.test(arg)) return print(`cat: ${arg}: Is a directory`);
+      if (Object.hasOwn(D.files, arg)) return D.files[arg].forEach((t: string) => print(t));
+      const post = D.posts.find((p: any) => p.slug === arg.replace(/^posts\//, '').replace(/\.md$/, ''));
+      if (!post) return print(`cat: ${arg}: No such file or directory`);
+      print('# ' + post.title);
+      print(post.excerpt);
+      return print(location.host + '/posts/' + post.slug, '', '/posts/' + post.slug);
+    }
+    print('zsh: command not found: ' + cmd);
+  }
+
+  const set = (v: string) => { input.value = v; typed!.textContent = v; };
+  set('');
+  input.addEventListener('input', () => { typed!.textContent = input.value; });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const v = input.value;
+      print(v, D.prompt);
+      if (v.trim()) hist.push(v);
+      at = hist.length;
+      run(v);
+      set('');
+      box!.scrollTop = box!.scrollHeight;
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      at = Math.max(0, Math.min(hist.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+      set(hist[at] || '');
+    }
+  });
+</script>

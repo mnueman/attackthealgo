@@ -14,24 +14,14 @@ const newsreaderItalic = fs.readFileSync(
   path.join(fontsDir, 'newsreader-latin-400-italic.woff')
 );
 
-const CREAM = '#f6f4ee';
-const INK = '#1a1916';
-const INK_FAINT = 'rgba(26,25,22,0.10)';
-const INK_MID = 'rgba(26,25,22,0.22)';
-const LAVENDER = '167,133,212';
-
-const gridBackground = {
-  backgroundColor: CREAM,
-  backgroundImage: [
-    `linear-gradient(to right, rgba(${LAVENDER},0) 45%, rgba(${LAVENDER},0.35) 100%)`,
-    `linear-gradient(to right, ${INK_FAINT} 1px, transparent 1px)`,
-    `linear-gradient(to bottom, ${INK_FAINT} 1px, transparent 1px)`,
-    `linear-gradient(to right, ${INK_MID} 1.5px, transparent 1.5px)`,
-    `linear-gradient(to bottom, ${INK_MID} 1.5px, transparent 1.5px)`,
-  ].join(','),
-  backgroundSize: '100% 100%, 40px 40px, 40px 40px, 200px 200px, 200px 200px',
-  backgroundPosition: '0 0, 0 0, 0 0, 0 0, 0 0',
-};
+const INK = '#e8e6df';
+const INK_MID = '#2f2e37';
+const LOGO =
+  'data:image/svg+xml;base64,' +
+  Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="136" height="100" viewBox="0 0 136 100"><path fill="#e8e6df" d="M0 100L46 0L71.76 56L49.76 56L46 47.83L22 100zM60.8 80L82.8 80L92 100L70 100z"/><path fill="#b99bff" d="M44.8 60L102 60L136 68L102 76L37.4 76z"/></svg>'
+  ).toString('base64');
+const gridBackground = { backgroundColor: '#08080b' };
 
 interface RenderArgs {
   title: string;
@@ -61,39 +51,15 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
               style: {
                 display: 'flex',
                 alignItems: 'center',
-                fontSize: '22px',
+                fontSize: '32px',
                 letterSpacing: '0.02em',
               },
               children: [
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      gap: '5px',
-                      marginRight: '16px',
-                    },
-                    children: [
-                      {
-                        type: 'div',
-                        props: {
-                          style: { width: '7px', height: '24px', backgroundColor: INK },
-                        },
-                      },
-                      {
-                        type: 'div',
-                        props: {
-                          style: { width: '7px', height: '24px', backgroundColor: INK },
-                        },
-                      },
-                    ],
-                  },
-                },
+                { type: 'img', props: { src: LOGO, width: 82, height: 60, style: { marginRight: '22px' } } },
                 {
                   type: 'span',
                   props: {
-                    style: { fontStyle: 'italic' },
-                    children: 'attackthealgorithm.com',
+                    children: 'Attacking the Algorithm',
                   },
                 },
               ],
@@ -106,6 +72,7 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
                 display: 'flex',
                 flexDirection: 'column',
                 marginTop: 'auto',
+                marginBottom: '32px',
               },
               children: [
                 kicker
@@ -113,11 +80,11 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
                       type: 'div',
                       props: {
                         style: {
-                          fontSize: '20px',
+                          fontSize: '28px',
                           fontStyle: 'italic',
                           marginBottom: '20px',
                           color: INK,
-                          opacity: 0.65,
+                          opacity: 0.75,
                         },
                         children: kicker,
                       },
@@ -127,10 +94,10 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
                   type: 'div',
                   props: {
                     style: {
-                      fontSize: '64px',
+                      fontSize: '70px',
                       lineHeight: 1.05,
                       letterSpacing: '-0.02em',
-                      maxWidth: '900px',
+                      maxWidth: '1000px',
                     },
                     children: title,
                   },
@@ -145,7 +112,7 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'baseline',
-                fontSize: '20px',
+                fontSize: '24px',
                 paddingTop: '28px',
                 borderTop: `1px solid ${INK_MID}`,
               },
@@ -153,14 +120,14 @@ export async function renderOgPng({ title, kicker }: RenderArgs): Promise<Buffer
                 {
                   type: 'span',
                   props: {
-                    style: { fontStyle: 'italic' },
+                    style: {},
                     children: 'Moses Nueman III',
                   },
                 },
                 {
                   type: 'span',
                   props: {
-                    children: 'Staff Security Engineer',
+                    children: 'attackthealgorithm.com',
                   },
                 },
               ],

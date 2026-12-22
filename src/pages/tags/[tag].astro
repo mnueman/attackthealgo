@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import PostList from '../../components/PostList.astro';
 import { getCollection } from 'astro:content';
 import { TAGS } from '../../data/tags';
 
@@ -14,23 +15,11 @@ const posts = (await getCollection('posts', ({ data }) =>
 )).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 <Base title={tagMeta.label}>
-  <Header current="tags" />
-  <div class="va-page">
-    <div class="va-page-head">
-      <div class="va-section-num">/tag</div>
-      <h1 class="va-page-title">{tagMeta.label}</h1>
-      <p class="va-page-lede">{posts.length} post{posts.length === 1 ? '' : 's'} tagged <code>#{tagMeta.id}</code>.</p>
-    </div>
-    <div class="va-rule"></div>
-    <div class="va-tag-list" style="padding-top:24px">
-      {posts.map(p => (
-        <a class="va-tag-list-row" href={`/posts/${p.id.replace(/\.md$/, '')}`}>
-          <div class="va-tag-list-date">{p.data.date.toISOString().slice(0, 10)}</div>
-          <div class="va-tag-list-title">{p.data.title}</div>
-          <div class="va-tag-list-meta">{p.data.readTime} min</div>
-        </a>
-      ))}
-    </div>
-  </div>
+  <Header />
+  <main id="main" class="va-page">
+    <h1 class="va-page-title">{tagMeta.label}</h1>
+    <p class="va-page-lede">{posts.length === 0 ? 'Nothing here yet.' : posts.length === 1 ? 'One post.' : `${posts.length} posts.`} <a href="/tags">See all topics</a></p>
+    <PostList posts={posts} level="h2" />
+  </main>
   <Footer />
 </Base>

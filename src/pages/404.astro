@@ -3,24 +3,24 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 ---
-<Base title="Not Found">
+<Base title="Not found">
   <Header />
-  <div class="va-404-page">
-    <div class="va-404-term">
-      <div class="va-term-bar"><span class="va-term-dot"></span><span class="va-term-dot"></span><span class="va-term-dot"></span><span class="va-term-title">~/404</span></div>
+  <main id="main" class="va-page va-404">
+    <h1 class="va-page-title">This page doesn't exist</h1>
+    <div class="va-term">
+      <div class="va-term-bar">
+        <div class="va-term-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="va-term-title">notes: zsh</div>
+      </div>
       <div class="va-term-body">
-        <div class="va-term-line"><span class="va-term-prompt">$</span><span>cat {Astro.url.pathname}</span></div>
-        <div class="va-term-line faint"><span>cat: no such file or directory</span></div>
-        <div class="va-term-line"><span class="va-term-prompt">$</span><span>_</span></div>
+        <div class="va-term-line"><b>moses@ata notes % </b>cat <span id="path">page</span></div>
+        <div class="va-term-line">cat: <span id="path2">page</span>: No such file or directory</div>
       </div>
     </div>
-    <div class="va-404-actions">
-      <a class="va-404-btn primary" href="/">← back to index</a>
-      <a class="va-404-btn" href="/tags">browse tags</a>
-    </div>
-    <div class="va-404-hint">
-      <p>If you got here from a link somewhere, <a href="https://www.linkedin.com/in/moses-nueman-iii/">let me know</a> so I can fix it.</p>
-    </div>
-  </div>
+    <p class="va-page-lede"><a href="/">Go to the home page</a> or <a href="/tags">browse by topic</a>. If a link brought you here, <a href="https://www.linkedin.com/in/moses-nueman-iii/">let me know</a> so I can fix it.</p>
+  </main>
   <Footer />
 </Base>
+<script>
+  for (const id of ['path', 'path2']) document.getElementById(id)!.textContent = location.pathname.slice(1) || 'page';
+</script>

@@ -7,24 +7,20 @@ import { CERTS, EXPERIENCE, EDUCATION } from '../data/experience';
 ---
 <Base title="About">
   <Header current="about" />
-  <div class="va-page">
-    <div class="va-page-head">
-      <div class="va-section-num">/about</div>
-      <h1 class="va-page-title">About.</h1>
-    </div>
-    <div class="va-rule"></div>
+  <main id="main" class="va-page">
+    <h1 class="va-page-title">About</h1>
     <div class="va-about-page-grid">
       <div class="va-about-page-bio">
         <p class="va-about-page-lede">{BIO.intro}</p>
-        <h2 class="va-about-h2">// what i'm focused on</h2>
+        <h2 class="va-about-h2">What I'm focused on</h2>
         <ul class="va-about-list">{BIO.focus.map(f => <li>{f}</li>)}</ul>
-        <h2 class="va-about-h2">// ai/ml security</h2>
+        <h2 class="va-about-h2">AI/ML security</h2>
         <p>This is where most of my time goes now. I'm building AI-powered security operations platforms &mdash; RAG pipelines for real-time contextual enrichment, agentic workflows for autonomous investigation and evidence collection, and LLM orchestration for multi-step reasoning and dynamic response. The goal isn't "add AI." It's removing the long tail of manual triage and investigation toil so analysts can spend their time on the calls that actually need human judgment.</p>
         <p>It also means thinking about the other side of the equation. LLMs and agents broke a bunch of assumptions security teams used to take for granted &mdash; what counts as untrusted input, where the trust boundary lives, what "least privilege" looks like when the thing exercising the privilege is a model making tool calls on its own. The interesting part isn't the high-level threat modeling. It's the specific, reproducible ways these systems fail in production and what you can actually do about them.</p>
         <ul class="va-about-list">
           <li><b>Red-teaming LLMs and agents.</b> Direct and indirect prompt injection, jailbreaks, tool-abuse, and capability escalation through agent action loops. The goal is reproducible findings and concrete mitigations &mdash; not abstract risk frameworks.</li>
         </ul>
-        <h2 class="va-about-h2">// experience</h2>
+        <h2 class="va-about-h2">Experience</h2>
         <div class="va-exp-list">
           {EXPERIENCE.map(e => (
             <div class="va-exp-row">
@@ -34,7 +30,7 @@ import { CERTS, EXPERIENCE, EDUCATION } from '../data/experience';
             </div>
           ))}
         </div>
-        <h2 class="va-about-h2">// education</h2>
+        <h2 class="va-about-h2">Education</h2>
         <div class="va-exp-list">
           {EDUCATION.map(e => (
             <div class="va-exp-row">
@@ -47,21 +43,21 @@ import { CERTS, EXPERIENCE, EDUCATION } from '../data/experience';
       </div>
       <div class="va-about-page-side">
         <div class="va-side-block">
-          <div class="va-side-h">currently</div>
-          <div class="va-side-row"><span>role</span><b>{BIO.role}</b></div>
-          <div class="va-side-row"><span>at</span><b>{BIO.company}</b></div>
-          <div class="va-side-row"><span>based</span><b>{BIO.location}</b></div>
+          <div class="va-side-h">Currently</div>
+          <div class="va-side-row"><span>Role</span><b>{BIO.role}</b></div>
+          <div class="va-side-row"><span>At</span><b>{BIO.company}</b></div>
+          <div class="va-side-row"><span>Based</span><b>{BIO.location}</b></div>
         </div>
         <div class="va-side-block">
-          <div class="va-side-h">credentials</div>
-          {CERTS.map(c => <div class="va-side-focus-row">{c.code} · {c.year}</div>)}
+          <div class="va-side-h">Credentials</div>
+          {CERTS.map(c => <div class="va-side-focus-row"><b>{c.code}</b><span>{c.year}</span></div>)}
         </div>
         <div class="va-side-block">
-          <div class="va-side-h">contact</div>
-          <a class="va-side-link" href={BIO.links.linkedin} target="_blank" rel="noopener noreferrer"><span>linkedin</span><span class="va-side-arrow">→</span></a>
+          <div class="va-side-h">Contact</div>
+          <a class="va-side-link" href={BIO.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
     </div>
-  </div>
+  </main>
   <Footer />
 </Base>

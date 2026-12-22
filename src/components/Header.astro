@@ -1,23 +1,18 @@
 ---
+import Logo from './Logo.astro';
 import { BIO } from '../data/bio';
-const { current = 'home' } = Astro.props;
+const { current = '' } = Astro.props;
+const here = (id) => (current === id ? 'page' : undefined);
 ---
+<a class="va-skip" href="#main">Skip to content</a>
 <header class="va-header">
-  <div class="va-brand-group">
-    <a class="va-brand" href="/">
-      <div class="va-mark">▮▮</div>
-      <div class="va-brand-title">Attacking the Algorithm</div>
-    </a>
-    <div class="va-author">
-      <div class="va-author-name">Moses Nueman III</div>
-      <div class="va-author-role">Staff Security Engineer</div>
-      <div class="va-author-co">Apple</div>
-    </div>
-  </div>
-  <nav class="va-nav">
-    <a class={current === 'home' ? 'on' : ''} href="/">writing</a>
-    <a class={current === 'tags' ? 'on' : ''} href="/tags">tags</a>
-    <a class={current === 'about' ? 'on' : ''} href="/about">about</a>
-    <button class="va-theme">☾ dark</button>
+  <a class="va-brand" href="/"><Logo /><span>Attacking the Algorithm</span></a>
+  <nav class="va-nav" aria-label="Main">
+    <a href="/#writing" aria-current={here('home')}>Writing</a>
+    <a href="/about" aria-current={here('about')}>About</a>
+    <a class="va-nav-ext" href={BIO.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <button class="va-theme" type="button" aria-label="Switch between dark and light">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
+    </button>
   </nav>
 </header>

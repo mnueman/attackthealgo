@@ -3,7 +3,7 @@ import { BIO } from '../data/bio';
 const SITE_NAME = 'Attacking the Algorithm';
 const SITE_URL = 'https://attackthealgorithm.com';
 const { title, description, ogImage } = Astro.props;
-const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
+const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const ogImageUrl = new URL(ogImage ?? '/og.png', SITE_URL).toString();
 const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
 ---
@@ -28,26 +28,25 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
   <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="color-scheme" content="dark light" />
 </head>
 <body>
-  <div class="va-root va-dark">
+  <div class="va-root va-dark" id="root">
+    <script is:inline>
+      // Dark unless this visitor has picked light. Runs before paint, so no flash.
+      try { if (localStorage.getItem('ata-theme') === 'light') document.getElementById('root').classList.replace('va-dark', 'va-light'); } catch {}
+    </script>
     <slot />
   </div>
   <style is:global>@import '../styles/global.css';</style>
   <script>
-    // Theme toggle persists in localStorage
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light') document.querySelector('.va-root')?.classList.replace('va-dark', 'va-light');
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.va-theme');
-      if (!btn) return;
-      const root = document.querySelector('.va-root');
-      const isDark = root.classList.contains('va-dark');
-      root.classList.toggle('va-dark', !isDark);
-      root.classList.toggle('va-light', isDark);
-      localStorage.setItem('theme', isDark ? 'light' : 'dark');
-      btn.textContent = isDark ? '☀ light' : '☾ dark';
+    document.querySelector('.va-theme')?.addEventListener('click', () => {
+      const root = document.getElementById('root')!;
+      const light = root.classList.toggle('va-light');
+      root.classList.toggle('va-dark', !light);
+      try { localStorage.setItem('ata-theme', light ? 'light' : 'dark'); } catch {}
     });
   </script>
 </body>

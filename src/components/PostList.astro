@@ -1,0 +1,16 @@
+---
+const { posts, level = 'h3' } = Astro.props;
+const H = level;
+const day = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<div class="va-posts">
+  {posts.map(p => (
+    <a class="va-post" href={`/posts/${p.id.replace(/\.md$/, '')}`} data-tags={p.data.tags.join(' ')}>
+      <time datetime={p.data.date.toISOString().slice(0, 10)}>{day(p.data.date)}</time>
+      <div>
+        <H class="va-post-title">{p.data.title}</H>
+        <p>{p.data.excerpt}</p>
+      </div>
+    </a>
+  ))}
+</div>

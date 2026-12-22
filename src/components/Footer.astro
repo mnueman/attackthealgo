@@ -2,14 +2,10 @@
 import { BIO } from '../data/bio';
 ---
 <footer class="va-footer">
-  <div class="va-foot-l">
-    <div class="va-foot-mark">▮▮ attackthealgorithm.com</div>
-    <div class="va-foot-sub">© 2026 — built quietly in Seattle.</div>
-  </div>
-  <div class="va-foot-r">
-    <a href="/tags">tags</a>
-    <a href="/about">about</a>
-    <a href={BIO.links.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
-    <a href="/rss.xml">rss</a>
-  </div>
+  <div>© {new Date().getFullYear()} {BIO.name}</div>
+  <nav aria-label="Footer">
+    <a href="/tags">Tags</a>
+    <a href="/rss.xml">RSS</a>
+    <a href={BIO.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  </nav>
 </footer>
