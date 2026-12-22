@@ -6,6 +6,7 @@ const PROMPT = 'moses@ata notes % ';
 const slug = (p) => p.id.replace(/\.md$/, '');
 const data = {
   prompt: PROMPT,
+  whoami: [BIO.name, `${BIO.role} @ ${BIO.company}`],
   files: {
     'about.txt': [BIO.name, `${BIO.role}, ${BIO.company}`, BIO.location],
     'certs.txt': CERTS.map(c => `${c.code.padEnd(8)}${c.year}  ${c.name}`),
@@ -16,32 +17,29 @@ const data = {
   posts: posts.map(p => ({ slug: slug(p), title: p.data.title, excerpt: p.data.excerpt }))
     .sort((a, b) => a.slug.localeCompare(b.slug)),
 };
-const now = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric',
-  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-}).formatToParts(new Date()).map(x => [x.type, x.value]));
-const login = `Last login: ${now.weekday} ${now.month} ${now.day.padStart(2)} ${now.hour}:${now.minute}:${now.second} on ttys001`;
-const seed = [
-  ['', login],
-  [PROMPT, 'whoami'], ['', 'moses'],
-  [PROMPT, 'cat about.txt'], ...data.files['about.txt'].map(t => ['', t]),
-  [PROMPT, 'cat focus.txt'], ...data.files['focus.txt'].map(t => ['', t]),
-  [PROMPT, 'ls posts'], ...data.posts.map(p => ['', `${p.slug}.md`]),
+// Typed out on load. Without JavaScript, or with reduced motion, it is simply there.
+const intro = [
+  ['whoami', [BIO.name, `${BIO.role} @ ${BIO.company}`]],
+  ['cat focus.txt', BIO.focus],
 ];
 ---
 <div class="va-term">
   <div class="va-term-bar">
     <div class="va-term-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="va-term-title">notes: zsh (72×17)</div>
+    <div class="va-term-title">notes: zsh</div>
   </div>
   <label class="va-term-body" id="term">
-    <div id="term-out" aria-live="polite">
-      {seed.map(([p, t]) => <div class="va-term-line"><b>{p}</b>{t}</div>)}
+    <div id="term-out" aria-live="off">
+      {intro.map(([cmd, lines]) => <><div class="va-term-line cmd"><b>{PROMPT}</b>{cmd}</div>{lines.map(t => <div class="va-term-line">{t}</div>)}</>)}
     </div>
-    <div class="va-term-line va-term-input"><b>{PROMPT}</b><span id="term-typed"></span><span class="va-cursor"></span><input id="term-in" type="text" aria-label="Terminal. Type help for commands." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /></div>
+    <div class="va-term-line cmd va-term-input"><b>{PROMPT}</b><span id="term-typed"></span><span class="va-cursor"></span><span id="term-hint" class="va-term-hint" hidden>type help</span><input id="term-in" type="text" aria-label="Terminal. Type help for commands." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /></div>
   </label>
 </div>
-<script type="application/json" id="term-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+<script is:inline>
+  // Clear before paint so the intro can type itself without a flash.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('term-out').replaceChildren();
+</script>
+<script type="application/json" id="term-data" set:html={JSON.stringify({ ...data, intro }).replace(/</g, '\\u003c')}></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const box = $('term'), out = $('term-out'), typed = $('term-typed'), input = $('term-in') as HTMLInputElement;
@@ -49,10 +47,11 @@ const seed = [
   const names = Object.keys(D.files);
   const hist: string[] = [];
   let at = 0;
+  const hint = $('term-hint')!;
 
   const print = (text: string, prompt = '', href = '') => {
     const line = document.createElement('div');
-    line.className = 'va-term-line';
+    line.className = prompt ? 'va-term-line cmd' : 'va-term-line';
     const b = document.createElement('b');
     b.textContent = prompt;
     line.append(b);
@@ -69,7 +68,7 @@ const seed = [
     const [cmd, arg] = raw.trim().split(/\s+/);
     if (!cmd) return;
     if (cmd === 'clear') return out!.replaceChildren();
-    if (cmd === 'whoami') return print('moses');
+    if (cmd === 'whoami') return D.whoami.forEach((t: string) => print(t));
     if (cmd === 'pwd') return print('/Users/moses/notes');
     if (cmd === 'help') return print('ls [posts]   cat <file>   whoami   pwd   clear');
     if (cmd === 'ls') {
@@ -90,10 +89,45 @@ const seed = [
     print('zsh: command not found: ' + cmd);
   }
 
+  // Intro: types each command at a human pace, then hands over the prompt.
+  // Clicking or tabbing in finishes it at once.
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let skip = false;
+  const wait = (ms: number) => (skip ? null : sleep(ms));
+  async function play() {
+    await wait(500);
+    for (const [cmd, lines] of D.intro) {
+      for (const ch of cmd) {
+        if (skip) break;
+        typed!.textContent += ch;
+        await wait(55 + Math.random() * 75);
+      }
+      await wait(350);
+      typed!.textContent = '';
+      print(cmd, D.prompt);
+      for (const t of lines) { print(t); await wait(70); }
+      await wait(650);
+    }
+    out!.setAttribute('aria-live', 'polite');
+    typed!.textContent = input.value;
+    ready = true;
+    if (!input.value) hint.hidden = false;
+  }
+  let ready = out!.childElementCount > 0;
+  if (ready) hint.hidden = false;
+  else {
+    // On phones the terminal starts below the fold, so wait until it is seen.
+    new IntersectionObserver((es, io) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+    }, { threshold: 0.4 }).observe(box!);
+    input.addEventListener('focus', () => { skip = true; });
+  }
+
   const set = (v: string) => { input.value = v; typed!.textContent = v; };
   set('');
-  input.addEventListener('input', () => { typed!.textContent = input.value; });
+  input.addEventListener('input', () => { hint.hidden = true; if (ready) typed!.textContent = input.value; });
   input.addEventListener('keydown', (e) => {
+    if (!ready) return;
     if (e.key === 'Enter') {
       const v = input.value;
       print(v, D.prompt);
