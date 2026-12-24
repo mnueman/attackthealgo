@@ -18,7 +18,7 @@ export class V10 {
   step(t, car, here) {
     const dt = Math.min(.05, (t - this.last) / 1000 || 0); this.last = t; const want = !here ? 0 : this.hold ? 8500 : 1270; this.rpm += (want - this.rpm) * (1 - Math.exp(-dt * (this.hold ? 2.6 : 3.4)));
     // drawn slower than real above idle: at true speed the eye would only see flicker
-    this.th += dt * (this.rpm > 1300 ? 1300 + (this.rpm - 1300) * .10 : this.rpm) * .9; if (here) car.engine(this.th % 720);
+    this.th += dt * (this.rpm > 1300 ? 1300 + (this.rpm - 1300) * .10 : this.rpm) * .9; if (here) car?.engine(this.th % 720);
     if (here && this.s.on) { this.loud = true; this.s.run(this.rpm); } else this.quiet();
     this.d.textContent = Math.round(this.rpm / 10) * 10 >= 100 ? (Math.round(this.rpm / 10) * 10).toLocaleString('en-US') + ' rpm' : '';
   }
